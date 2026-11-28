@@ -66,7 +66,9 @@ impl IziMarket {
 
 #[cfg(test)]
 mod tests{
-    use crate::{IziMarket, error::ErrorIziMarket, models::CodeError};
+    use reqwest::header::FORWARDED;
+
+use crate::{IziMarket, error::ErrorIziMarket, models::CodeError};
 
     fn create_client() -> IziMarket {
         let token = "izp_ePpdQJnCDWTUnU830IpICCBPHzpMgDGlQ5ni2CQMeNhuzWLF";
@@ -80,18 +82,21 @@ mod tests{
         let account = client.account().await.unwrap();
         let balance = client.balance().await.unwrap();
         let catalog_tree = client.catalog_tree().await.unwrap();
-        let first_subcat_id = catalog_tree
+        let subcat_ids: Vec<u64> = catalog_tree
             .items
-            .first()
-            .and_then(|item| item.subcategories.first())
-            .unwrap()
-            .id;
-        let subcategories_schema = client.subcategories_schema(first_subcat_id).await.unwrap();
+            .iter()
+            .flat_map(|item| &item.subcategories) 
+            .map(|subcat| subcat.id)              
+            .take(10)                             
+            .collect();   
         println!("{:?}", me);
         println!("{:?}", account);
         println!("{:?}", balance);
         println!("{:?}", catalog_tree);
-        println!("{:?}", subcategories_schema);
+        for i in subcat_ids{
+            let g = client.subcategories_schema(i).await.unwrap();
+            println!("{:?}", g);
+        }
         
     }
 

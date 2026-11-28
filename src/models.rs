@@ -222,7 +222,16 @@ pub enum SourceType{
 pub struct SubcategoryVisibleIf{
     pub field: String,
     pub op: String,
-    pub value: Vec<String>
+    pub value: ConditionValue
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+#[serde(untagged)]
+pub enum ConditionValue {
+    String(String),
+    List(Vec<String>),
+    Bool(bool),
+    Int(i64),
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
